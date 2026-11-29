@@ -10,7 +10,7 @@
   <meta name="referrer" content="no-referrer">
 
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="stylesheet" href="player/simple.css?v=25">
+  <link rel="stylesheet" href="player/simple.css?v=26">
 </head>
 <body>
   <!-- 进度条：只在按左右键时出现一会儿 -->
@@ -50,7 +50,7 @@
           <polygon class="svg-left" points="42,150 58,140 58,160" fill="#46b6ff"/>
           <polygon class="svg-right" points="128,150 112,140 112,160" fill="#46b6ff"/>
           <circle class="svg-ok" cx="85" cy="150" r="22" fill="#46b6ff"/>
-          <text class="svg-ok-text" x="85" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#04202f">OK</text>
+          <text class="svg-ok-text" x="85" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#04202f">确认</text>
           <rect class="svg-back" x="53" y="212" width="64" height="24" rx="12" fill="#46b6ff"/>
           <path d="M97 224H75m6-6-7 6 7 6" fill="none" stroke="#04202f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="62" cy="262" r="14" fill="#2b313b" stroke="#55606f" stroke-width="1.5"/>
@@ -59,7 +59,7 @@
           <path d="M104 262h12M110 256v12" stroke="#9fb0c6" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
         <div class="pause-keys" id="infoKeys">
-          <div class="pause-key"><span class="key-glyph">OK</span><span>播放 / 暂停</span></div>
+          <div class="pause-key"><span class="key-glyph">确认</span><span>播放 / 暂停</span></div>
           <div class="pause-key"><span class="key-glyph">◀ ▶</span><span>快退 / 快进 10 秒</span></div>
           <div class="pause-key"><span class="key-glyph">▲ ▼</span><span>上一台 / 下一台</span></div>
           <div class="pause-key"><span class="key-glyph">☰</span><span>换台 · 换源</span></div>
@@ -78,7 +78,7 @@
   <div class="panel sources" id="sourcePanel" hidden aria-label="选择节目源">
     <div class="panel-head">
       <span class="panel-title">节目源</span>
-      <span class="panel-hint" id="sourceHint">上下选择 · OK 确认 · 返回关闭</span>
+      <span class="panel-hint" id="sourceHint">上下选择 · 确认 · 返回关闭</span>
     </div>
     <ul class="rows" id="sourceList"></ul>
     <div class="panel-loading" id="sourceLoading" hidden>
@@ -91,7 +91,7 @@
   <div class="panel channels" id="channelPanel" hidden aria-label="换台">
     <div class="panel-head">
       <span class="panel-title" id="channelTitle">换台</span>
-      <span class="panel-hint">左右切栏 · 上下选择 · OK 换台 · 菜单键换源</span>
+      <span class="panel-hint">左右切栏 · 上下选择 · 确认换台 · 菜单键换源</span>
     </div>
     <div class="channel-cols">
       <ul class="rows groups" id="groupList"></ul>
@@ -101,7 +101,7 @@
 
   <script src="player/sdk.js"></script>
   <script src="https://andrewgoal.github.io/cctv_weather_forecasting_m3u/weather-provider.js"></script>
-  <script src="player/playlist.js?v=25"></script>
-  <script src="player/simple.js?v=25"></script>
+  <script src="player/playlist.js?v=26"></script>
+  <script src="player/simple.js?v=26"></script>
 </body>
 </html>

@@ -4,12 +4,12 @@
  * 画面和声音都交给壳里的 ExoPlayer（SurfaceView 硬解），网页只画界面：
  *   左右键   快退 / 快进 10 秒（进度条短暂出现）
  *   上下键   当前分类里循环换台
- *   OK 键    播放 / 暂停
+ *   确认键   播放 / 暂停
  *   菜单键   换源层（居中、半透明）
  *   返回键   关面板；没面板时连按两次退出
  *
- * 换源层：上下选源，OK 拉取该源（同一个源不重复拉取）并打开换台层。
- * 换台层：左边分类、右边频道，左右切栏、上下选择、OK 换台。
+ * 换源层：上下选源，确认拉取该源（同一个源不重复拉取）并打开换台层。
+ * 换台层：左边分类、右边频道，左右切栏、上下选择、确认换台。
  */
 (function () {
   'use strict';
@@ -527,7 +527,7 @@
     state.sourceIndex = Math.max(0, state.sources.indexOf(activeSource()));
     renderSources();
     sourceHint.classList.remove('is-error');
-    sourceHint.textContent = '上下选择 · OK 确认 · 返回关闭';
+    sourceHint.textContent = '上下选择 · 确认 · 返回关闭';
     sourcePanel.classList.add('is-visible');
     scrollToIndex(sourceList, state.sourceIndex);
   }
@@ -763,7 +763,7 @@
 
   /* ---------- 按键 ---------- */
 
-  /** 播不了的时候：OK / 左右只给一句提示，层不关；上下键照常换台。 */
+  /** 播不了的时候：确认 / 左右只给一句提示，层不关；上下键照常换台。 */
   function errorKeys(code) {
     if (state.infoKind !== 'error') return false;
     if (code === 38 || code === 40) return false;
