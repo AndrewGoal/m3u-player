@@ -4,9 +4,18 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.SurfaceView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.DecoderReuseEvaluation;
 import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.upstream.BandwidthMeter;
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter;
@@ -51,6 +60,24 @@ final class NativePlayer {
     private volatile long meterBps = 0;
     private DefaultBandwidthMeter bandwidthMeter;
 
+    /** 落盘日志：死机重启后还能把最后几十行捞出来（logcat 在重启后就没了）。 */
+    private final File logFile;
+    private static final long LOG_MAX_BYTES = 512 * 1024;
+
+    private void log(String message) {
+        try {
+            if (logFile.length() > LOG_MAX_BYTES) logFile.delete();
+            String line = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(new Date())
+                    + " up=" + (SystemClock.elapsedRealtime() / 1000) + "s "
+                    + message + "\n";
+            FileOutputStream out = new FileOutputStream(logFile, true);
+            out.write(line.getBytes("UTF-8"));
+            out.flush();
+            out.getFD().sync();
+            out.close();
+        } catch (Exception ignored) { }
+    }
+
     private final AnalyticsListener networkStats = new AnalyticsListener() {
         @Override
         public void onLoadCompleted(EventTime eventTime, LoadEventInfo info, MediaLoadData data) {
@@ -60,11 +87,58 @@ final class NativePlayer {
             long previous = speedBps;
             speedBps = previous == 0 ? sample : (previous * 3 + sample) / 4;
         }
+
+        @Override
+        public void onLoadError(EventTime eventTime, LoadEventInfo info, MediaLoadData data,
+                                java.io.IOException error, boolean wasCanceled) {
+            log("load error type=" + (data == null ? "?" : data.dataType)
+                    + " " + error.getClass().getSimpleName() + ": " + error.getMessage());
+        }
+
+        @Override
+        public void onVideoInputFormatChanged(EventTime eventTime, Format format,
+                                              DecoderReuseEvaluation reuse) {
+            log("video " + format.codecs
+                    + " " + format.width + "x" + format.height
+                    + " fps=" + format.frameRate
+                    + " bitrate=" + format.bitrate
+                    + " color=" + format.colorInfo);
+        }
+
+        @Override
+        public void onAudioInputFormatChanged(EventTime eventTime, Format format,
+                                              DecoderReuseEvaluation reuse) {
+            log("audio " + format.codecs + " ch=" + format.channelCount
+                    + " sr=" + format.sampleRate);
+        }
+
+        @Override
+        public void onVideoDecoderInitialized(EventTime eventTime, String decoderName,
+                                              long initializedTimestampMs, long initializationDurationMs) {
+            log("video decoder " + decoderName + " init=" + initializationDurationMs + "ms");
+        }
+
+        @Override
+        public void onVideoDecoderReleased(EventTime eventTime, String decoderName) {
+            log("video decoder released " + decoderName);
+        }
+
+        @Override
+        public void onAudioDecoderInitialized(EventTime eventTime, String decoderName,
+                                              long initializedTimestampMs, long initializationDurationMs) {
+            log("audio decoder " + decoderName);
+        }
+
+        @Override
+        public void onRenderedFirstFrame(EventTime eventTime, Object output, long renderTimeMs) {
+            log("first frame");
+        }
     };
 
     private final Player.Listener events = new Player.Listener() {
         @Override
         public void onPlaybackStateChanged(int state) {
+            log("state=" + state);
             if (state == Player.STATE_BUFFERING) {
                 emit("buffering", 1);
             } else if (state == Player.STATE_READY) {
@@ -80,6 +154,7 @@ final class NativePlayer {
 
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
+            log("isPlaying=" + isPlaying);
             if (isPlaying) {
                 emit("playing", 0);
                 return;
@@ -93,6 +168,7 @@ final class NativePlayer {
 
         @Override
         public void onPlayerError(PlaybackException error) {
+            log("error code=" + error.errorCode + " " + error.getMessage());
             // 直播起播慢于分片窗口（BEHIND_LIVE_WINDOW）时，重新 prepare 会回到直播边缘。
             // 只重试一次，别把真的播不了拖成死循环。
             if (player != null
@@ -122,6 +198,7 @@ final class NativePlayer {
         this.context = context;
         this.surfaceView = surfaceView;
         this.listener = listener;
+        this.logFile = new File(context.getFilesDir(), "player.log");
     }
 
     /** 带宽估算优先（一直有数），没有就退回分片实测。 */
@@ -134,6 +211,7 @@ final class NativePlayer {
     }
 
     void open(String url, boolean hls) {
+        log("open hls=" + hls + " " + url);
         stop();
         try {
             MediaItem.Builder item = new MediaItem.Builder().setUri(Uri.parse(url));
@@ -166,6 +244,7 @@ final class NativePlayer {
             main.removeCallbacks(ticker);
             main.post(ticker);
         } catch (Exception error) {
+            log("open failed " + error);
             emit("error", 0);
         }
     }
@@ -196,6 +275,7 @@ final class NativePlayer {
     void stop() {
         main.removeCallbacks(ticker);
         if (player == null) return;
+        log("stop");
         try {
             player.setPlayWhenReady(false);
             player.stop();

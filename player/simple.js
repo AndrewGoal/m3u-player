@@ -71,6 +71,7 @@
     bandwidth: 0,
     infoKind: '',
     infoText: '',
+    endedRetries: 0,
     mode: 'video',        // video | sources | channels
     column: 'items',      // groups | items
     sourceIndex: 0,
@@ -379,6 +380,7 @@
     }
 
     var same = state.current && state.current.url === item.url;
+    if (!same) state.endedRetries = 0;
     state.current = item;
 
     if (same && !opts.force) {
@@ -394,16 +396,19 @@
     state.pendingTitle = opts.silent ? '' : item.title;
     if (state.mode === 'channels') renderChannels();
 
-    var url = item.playUrl || item.url;
+    // 原生 ExoPlayer 允许 http（清单里 usesCleartextTraffic=true），
+    // 不能再走网页时代的 https 升级，否则大量 http 源会直接播不了
+    var url = item.url || item.playUrl;
     shell('playerOpen', url, isHlsUrl(url));
 
+    // 这个源起播本来就慢：播放列表先超时再重试，20 秒会误报
     clearTimeout(watchdogTimer);
     watchdogTimer = setTimeout(function () {
       if (state.current && state.current.url === item.url && !state.playing) {
         hideSwitching();
         showInfo('error', '这个频道一直没有画面 · [▲▼] 上下键换台');
       }
-    }, 20000);
+    }, 32000);
   }
 
   function togglePlay() {
@@ -938,7 +943,16 @@
         break;
       case 'ended':
         state.playing = false;
-        step(1);
+        clearTimeout(watchdogTimer);
+        // 直播源不该“播完”。源站偶尔返回带 ENDLIST 的假列表（几段就结束），
+        // 以前这里直接跳下一台，结果整晚在频道之间无限循环。重连一次，再不行就停住。
+        if (state.current && state.endedRetries < 1) {
+          state.endedRetries += 1;
+          play(state.current, { force: true });
+        } else {
+          hideSwitching();
+          showInfo('error', '这个频道没有信号 · [▲▼] 上下键换台');
+        }
         break;
       case 'buffering':
         if (value) {
