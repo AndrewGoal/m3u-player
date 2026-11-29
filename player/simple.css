@@ -109,10 +109,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  max-width: 90vw;
-  padding: 30px 46px 28px;
-  border-radius: 22px;
+  gap: 14px;
+  max-width: 92vw;
+  padding: 34px 52px 32px;
+  border-radius: 24px;
   border: 1px solid var(--line-strong);
   background: rgba(5, 9, 16, 0.88);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
@@ -181,8 +181,8 @@ body {
 }
 
 .pause-title {
-  max-width: 80vw;
-  font-size: 42px;
+  max-width: 82vw;
+  font-size: 46px;
   font-weight: 700;
   text-align: center;
   overflow: hidden;
@@ -191,8 +191,8 @@ body {
 }
 
 .pause-sub {
-  max-width: 78vw;
-  font-size: 24px;
+  max-width: 80vw;
+  font-size: 26px;
   color: var(--muted);
   letter-spacing: 0.06em;
   text-align: center;
@@ -205,15 +205,15 @@ body {
 .pause-body {
   display: flex;
   align-items: center;
-  gap: 38px;
-  margin-top: 16px;
-  padding-top: 18px;
+  gap: 42px;
+  margin-top: 18px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
 .remote {
   flex: none;
-  width: 134px;
+  width: 148px;
   height: auto;
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
 }
@@ -221,14 +221,14 @@ body {
 .pause-keys {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 17px;
 }
 
 .pause-key {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 25px;
+  gap: 14px;
+  font-size: 27px;
   color: #e2edfb;
 }
 
@@ -236,14 +236,14 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 66px;
-  height: 46px;
-  padding: 0 14px;
-  border-radius: 11px;
+  min-width: 72px;
+  height: 50px;
+  padding: 0 15px;
+  border-radius: 12px;
   border: 1px solid rgba(70, 182, 255, 0.5);
   background: rgba(70, 182, 255, 0.16);
   color: #cfe9ff;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
 }
 
