@@ -522,6 +522,7 @@
     osd('');
     hideInfoVisual();
     hideSwitching();
+    channelPanel.classList.remove('is-visible');
     state.mode = 'sources';
     state.sourceIndex = Math.max(0, state.sources.indexOf(activeSource()));
     renderSources();
@@ -713,6 +714,7 @@
   function openChannels() {
     hideInfoVisual();
     hideSwitching();
+    sourcePanel.classList.remove('is-visible');
     if (!state.groups.length) {
       osd('还没有节目', 1600);
       return;
@@ -843,7 +845,19 @@
 
   function toggleMenu() {
     userPressed = true;
-    if (state.mode === 'video') openSources();
+    if (state.mode === 'video') {
+      // 播放 / 暂停时按菜单：直接进换台层（当前源）；源没拉下来才去换源
+      if (state.items.length) openChannels();
+      else openSources();
+      return;
+    }
+    if (state.mode === 'channels') {
+      // 换台层再按一次菜单：去换源
+      openSources();
+      return;
+    }
+    // 换源层再按菜单：回到换台层（一个频道都没有就收起来）
+    if (state.groups.length) openChannels();
     else closePanels();
   }
 
