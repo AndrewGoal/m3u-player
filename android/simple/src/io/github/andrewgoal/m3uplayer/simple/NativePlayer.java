@@ -215,7 +215,13 @@ final class NativePlayer {
         stop();
         try {
             MediaItem.Builder item = new MediaItem.Builder().setUri(Uri.parse(url));
-            if (hls) item.setMimeType(MimeTypes.APPLICATION_M3U8);
+            if (hls) {
+                item.setMimeType(MimeTypes.APPLICATION_M3U8);
+                // 这个源的分片窗口只有 ~24 秒：默认从“直播边缘-3 个分片”起播（约 15 秒），
+                // 网速一慢就滑到窗口外，分片过期返回 502，表现为画面来回跳。
+                // 贴近直播边缘起播，给窗口留出更多余量。
+                item.setLiveTargetOffsetMs(5000);
+            }
 
             meterBps = 0;
             bandwidthMeter = new DefaultBandwidthMeter.Builder(context).build();
