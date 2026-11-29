@@ -92,3 +92,18 @@ adb logcat | grep M3UPlayerTV
 - 包里没有打包网页资源，断网时靠页面自己的 Service Worker 缓存兜底；要完全离线可以把 `../index.html`、`../player`、`../icons` 复制进 `assets/` 并改成 `file:///android_asset/index.html`，但那样每次改前端都要重装。
 - `usesCleartextTraffic="true"`：部分老 IPTV 源还是 `http://`。
 - 签名密钥不进仓库。换机器构建时把 `tv.jks` 一起带过去，否则只能卸载重装。
+
+## 排查播放问题
+
+简洁版 / 看电视的原生播放器会把状态写进应用私有目录的 `player.log`（每次最多 512KB，
+按行追加并立即落盘）：换台、缓冲、解码器名、视频编码与分辨率、加载错误、播放结束。
+盒子死机或重启后 logcat 已经没了，这个文件还能看到最后发生了什么：
+
+```bash
+adb root   # 盒子 adbd 可 root 时
+adb shell cat /data/data/io.github.andrewgoal.m3uplayer.tv/files/player.log
+adb shell cat /data/data/io.github.andrewgoal.m3uplayer.simple/files/player.log
+```
+
+另外，源站偶尔会返回“假的点播列表”（带 `#EXT-X-ENDLIST`、分片是 `.svg`/`.webp`），
+播放器会重连一次，仍不行就停在失败页提示换台，不会自动跳到下一台。
