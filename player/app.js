@@ -523,9 +523,9 @@
   var IPTV_M3U_URL = 'https://iptv.yang-1989.xyz/playlist.m3u';
 
   var BUILTIN_SOURCES = [
-    { id: 'builtin:weather-live', label: '气象万千（现取）', provider: 'weatherLive', primary: true, builtin: true },
-    { id: 'builtin:weather-file', label: '气象万千（滞后m3u文件）', url: WEATHER_M3U_URL, builtin: true },
-    { id: 'builtin:iptv-file', label: 'IPTV · M3U 文件', url: IPTV_M3U_URL, builtin: true }
+    { id: 'builtin:weather-live', label: '气象分析（无滞后，现取）', provider: 'weatherLive', primary: true, builtin: true },
+    { id: 'builtin:weather-file', label: '气象分析（或滞后，兜底）', url: WEATHER_M3U_URL, builtin: true },
+    { id: 'builtin:iptv-file', label: '电视节目（国内外电视台）', url: IPTV_M3U_URL, builtin: true }
   ];
 
   // 添加节目源时的随机名称，全部为四字成语/短语
